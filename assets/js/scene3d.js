@@ -59,6 +59,7 @@ export class Scene3DManager {
             turretAngle: 0,   // Rotación de la cabina/motores
             lightsOn: true,
             highSpeed: false,
+            soundOn: false,   // botón Sonido: con él activado suenan los movimientos (igual que el carrito)
             soundPulse: 0
         };
 
@@ -325,7 +326,8 @@ export class Scene3DManager {
         } else if (normCmd.includes('VELOC')) {
             this.motionState.highSpeed = !this.motionState.highSpeed;
         } else if (normCmd.includes('SONIDO') || normCmd.includes('CLAXON')) {
-            this.motionState.soundPulse = 1.0;
+            this.motionState.soundOn = !this.motionState.soundOn;
+            if (this.motionState.soundOn) this.motionState.soundPulse = 1.0;
         }
     }
 

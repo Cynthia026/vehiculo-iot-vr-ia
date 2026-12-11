@@ -1,11 +1,11 @@
 // assets/js/app.js
-import { api } from './api.js?v=37';
-import { wsManager } from './websocket.js?v=29';
-import { ui, normalizar } from './ui.js?v=29';
+import { api } from './api.js?v=38';
+import { wsManager } from './websocket.js?v=30';
+import { ui, normalizar } from './ui.js?v=30';
 import { CONFIG } from './config.js?v=29';
-import { adminManager } from './admin.js?v=38';
-import { ControlVoz, ControlGestos, ControlGiroscopio } from './control-ia.js?v=35';
-import { AsistenteIA, describirPaso } from './asistente-ia.js?v=29';
+import { adminManager } from './admin.js?v=39';
+import { ControlVoz, ControlGestos, ControlGiroscopio } from './control-ia.js?v=36';
+import { AsistenteIA, describirPaso } from './asistente-ia.js?v=30';
 
 let catalogoComandos = [];
 let idComandoDetener = null;
@@ -88,9 +88,9 @@ async function inicializar() {
         let vrManager = null;
         let consola3d = null;
         try {
-            const { Scene3DManager } = await import('./scene3d.js?v=33');
+            const { Scene3DManager } = await import('./scene3d.js?v=34');
             const { VRManager } = await import('./vr-controls.js?v=31');
-            const { Consola3D } = await import('./botones3d.js?v=31');
+            const { Consola3D } = await import('./botones3d.js?v=32');
             const { VRCelular } = await import('./vr-celular.js?v=32');
             scene3d = new Scene3DManager('three-canvas');
 
@@ -165,13 +165,14 @@ async function inicializar() {
                 else if (ms.turn > 0) estado = 'Girando a la izquierda';
                 else if (ms.turn < 0) estado = 'Girando a la derecha';
                 ui.actualizarVelocimetro(kmh, scene3d.getVelocidadMaxKmh(), ms.highSpeed, estado);
+                ui.marcarAccesorios(ms);
             });
         }
 
         // Sonidos del gemelo 3D: motor de orugas, brazo, giro y alarma de reversa (Web Audio, sin archivos)
         if (scene3d) {
             try {
-                const { SonidoVehiculo } = await import('./sonido-vehiculo.js?v=1');
+                const { SonidoVehiculo } = await import('./sonido-vehiculo.js?v=2');
                 const sonido = new SonidoVehiculo();
                 scene3d.registerVRUpdate(() => sonido.actualizar(scene3d.motionState, scene3d.modelo?.limitesPluma));
             } catch (e) {
@@ -345,6 +346,7 @@ function configurarControlIA() {
             if (!ms) return null;
             if (cmd === 'LUZ') return ms.lightsOn;
             if (cmd === 'VELOCIDAD') return ms.highSpeed;
+            if (cmd === 'SONIDO') return ms.soundOn;
             return null;
         },
         // Busca la demo por nombre ("excavación", "recorrido") o la primera si no se dice cuál
@@ -548,6 +550,7 @@ function configurarAsistente(acciones, modos) {
         estadoVehiculo: () => ({
             luz: !!ui.scene3d?.motionState.lightsOn,
             turbo: !!ui.scene3d?.motionState.highSpeed,
+            sonido: !!ui.scene3d?.motionState.soundOn,
             simulacion: modoSimulacion,
             demos: [...$('demo-select').options].filter((o) => o.value).map((o) => o.textContent)
         })

@@ -537,7 +537,7 @@ export class Consola3D {
 
             // Brillo: presionado > encendido (luz / velocidad / IA) > hover > reposo
             let brillo = 0.22;
-            if ((u.cmd === 'LUZ' && ms.lightsOn) || (u.cmd === 'VELOCIDAD' && ms.highSpeed) || iaActivo) {
+            if ((u.cmd === 'LUZ' && ms.lightsOn) || (u.cmd === 'VELOCIDAD' && ms.highSpeed) || (u.cmd === 'SONIDO' && ms.soundOn) || iaActivo) {
                 brillo = 0.82;
             }
             if (this.hover === b) brillo = Math.max(brillo, 0.58);

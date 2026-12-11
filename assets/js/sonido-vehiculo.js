@@ -6,6 +6,7 @@
 //   - Retroceder: además, alarma de reversa "bip-bip".
 //   - Brazo (subir / bajar): zumbido del servo; más agudo al subir. Calla al llegar al tope.
 //   - Giro de plataforma (motor izq. / der.): motor de giro.
+// Sólo suena con el botón Sonido activado (motionState.soundOn), como el carrito físico.
 // Los navegadores sólo permiten sonido después de que el usuario toca la página: el audio se
 // activa en el primer toque, clic o tecla.
 
@@ -217,6 +218,9 @@ export class SonidoVehiculo {
         if (!this.listo || !ms || (this.ctx.state !== 'running' && !this._offline)) return;
         const t = this.ctx.currentTime;
         const turbo = ms.highSpeed ? 1.3 : 1;
+
+        // Botón Sonido apagado: el vehículo no suena (se trata como si estuviera quieto)
+        if (ms.soundOn === false) ms = { ...ms, drive: 0, turn: 0, arm: 0, turret: 0 };
 
         // Orugas
         const rodando = ms.drive !== 0 || ms.turn !== 0;

@@ -1,6 +1,6 @@
 // assets/js/api.js
 import { CONFIG } from './config.js?v=29';
-import { ui } from './ui.js?v=29';
+import { ui } from './ui.js?v=30';
 
 class ApiClient {
     constructor() {

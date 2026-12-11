@@ -583,7 +583,7 @@ class UIController {
     // Sonido de cada accesorio (también lo usan la consola 3D y el modo VR)
     sonidoAccesorio(nombre) {
         const norm = normalizar(nombre);
-        if (/SONIDO|CLAXON|BOCINA|AUDIO/.test(norm)) this.playSound('horn');
+        if (/SONIDO|CLAXON|BOCINA|AUDIO/.test(norm)) this.playSound('tap');
         else if (/VELOC|ACELER|TURBO|RAPID/.test(norm)) this.playSound('speed');
         else if (/LUZ|LUCES/.test(norm)) this.playSound('light');
         else this.playSound('tap');
@@ -593,6 +593,7 @@ class UIController {
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'cmd-btn';
+        btn.dataset.acc = normalizar(nombreCmd);
         btn.innerHTML = `<span class="cmd-ico"><i class="bi bi-${iconoPara(nombreCmd)}"></i></span><span>${esc(etiqueta(nombreCmd))}</span>`;
         btn.onclick = () => {
             this.vibrar();
@@ -602,6 +603,21 @@ class UIController {
             onClick();
         };
         return btn;
+    }
+
+    // Resalta Luz, Velocidad y Sonido cuando están activados (estado del gemelo 3D)
+    marcarAccesorios(ms) {
+        if (!ms) return;
+        const estado = { LUZ: ms.lightsOn, VELOCIDAD: ms.highSpeed, SONIDO: ms.soundOn };
+        document.querySelectorAll('.cmd-btn[data-acc]').forEach((b) => {
+            const clave = Object.keys(estado).find((k) => b.dataset.acc.includes(k));
+            if (!clave) return;
+            const on = Boolean(estado[clave]);
+            if (b.classList.contains('is-on') !== on) {
+                b.classList.toggle('is-on', on);
+                b.setAttribute('aria-pressed', String(on));
+            }
+        });
     }
 
     // Sin conexión con AWS: los botones siguen activos en MODO SIMULACIÓN (solo mueven el gemelo 3D)

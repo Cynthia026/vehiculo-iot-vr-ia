@@ -4,9 +4,9 @@
 //   obtener se muestra "Sin datos" o el error real: NUNCA se simula un éxito en memoria.
 // - El acceso exige sesión real (JWT): Administrador / Usuario con contraseña, o Invitado temporal.
 // - La seguridad real está en el servidor; aquí sólo se ocultan opciones y se explica el resultado.
-import { api } from './api.js?v=37';
+import { api } from './api.js?v=38';
 import { CONFIG } from './config.js?v=29';
-import { ui, normalizar } from './ui.js?v=29';
+import { ui, normalizar } from './ui.js?v=30';
 
 const SESSION_TOKEN_KEY = 'vehiculo_iot_jwt_session';
 const SOLICITUD_KEY = 'vehiculo_iot_solicitud_fisico';   // solicitud en espera (sobrevive a recargar la página)

@@ -61,7 +61,7 @@ export function interpretarVoz(frase) {
     const apaga = /\b(apaga|apagar|desactiva|desactivar|quita|quitar|mas lento|lento|baja la velocidad|normal)\b/.test(t);
     const deseado = enciende ? true : apaga ? false : null;
     if (/\b(luz|luces|faro|faros|lampara|ilumina|iluminacion)\b/.test(t)) return { tipo: 'accesorio', cmd: 'LUZ', deseado };
-    if (/\b(sonido|claxon|bocina|pita|pitar|suena|sonar|toca|tocar|pitido|alarma)\b/.test(t)) return { tipo: 'accesorio', cmd: 'SONIDO', deseado: null };
+    if (/\b(sonido|claxon|bocina|pita|pitar|suena|sonar|toca|tocar|pitido|alarma)\b/.test(t)) return { tipo: 'accesorio', cmd: 'SONIDO', deseado };
     if (/\b(turbo|velocidad|rapido|lento|acelera|acelerar)\b/.test(t)) return { tipo: 'accesorio', cmd: 'VELOCIDAD', deseado };
 
     // Duración ("avanza 3 segundos", "gira dos segundos")

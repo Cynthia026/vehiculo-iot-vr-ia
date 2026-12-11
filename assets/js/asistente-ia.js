@@ -5,7 +5,7 @@
 // - Sin configuración: usa un intérprete local (secuencias, figuras, ángulos, repeticiones).
 // - Con IA: usa la API de Claude (clave propia guardada solo en este navegador, o un servidor proxy).
 
-import { interpretarVoz, nombreComando } from './control-ia.js?v=35';
+import { interpretarVoz, nombreComando } from './control-ia.js?v=36';
 
 const CLAVE_CONFIG = 'vehiculo-iot-asistente';
 const MODELO_PREDETERMINADO = 'claude-haiku-5-5';
@@ -322,7 +322,7 @@ Responde ÚNICAMENTE con un objeto JSON válido, sin texto antes ni después, co
 Pasos permitidos:
 - {"accion":"mover","cmd":"<MOVIMIENTO>","segundos":<0.2 a 10>}  (el vehículo se mueve esos segundos y luego se detiene)
   MOVIMIENTO: AVANZAR, RETROCEDER, GIRAR_IZQUIERDA, GIRAR_DERECHA, SUBIR_BRAZO, BAJAR_BRAZO, MOTOR_IZQUIERDA, MOTOR_DERECHA
-- {"accion":"accesorio","cmd":"VELOCIDAD|SONIDO|LUZ","estado":true|false|null}  (VELOCIDAD = turbo; LUZ y VELOCIDAD alternan: usa estado true/false si el usuario pide encender/apagar, null para alternar; SONIDO = claxon)
+- {"accion":"accesorio","cmd":"VELOCIDAD|SONIDO|LUZ","estado":true|false|null}  (VELOCIDAD = turbo; LUZ, VELOCIDAD y SONIDO alternan: usa estado true/false si el usuario pide encender/apagar, null para alternar; SONIDO activa o desactiva el sonido del vehículo al moverse)
 - {"accion":"esperar","segundos":<0.1 a 10>}
 - {"accion":"parar"}
 - {"accion":"demo","nombre":"<nombre de una demo disponible>"}
@@ -334,7 +334,7 @@ Datos físicos para calcular tiempos:
 - La plataforma es un círculo de unos 3 m de radio: evita avanzar más de 4 s seguidos en la misma dirección.
 Límites: máximo ${LIMITES.pasos} pasos y ${LIMITES.segTotal} s en total.
 
-Estado actual: luz ${estado.luz ? 'encendida' : 'apagada'}, turbo ${estado.turbo ? 'activo' : 'inactivo'}, modo ${estado.simulacion ? 'SIMULACIÓN (sin vehículo real)' : 'control real'}.
+Estado actual: luz ${estado.luz ? 'encendida' : 'apagada'}, turbo ${estado.turbo ? 'activo' : 'inactivo'}, sonido ${estado.sonido ? 'activado' : 'desactivado'}, modo ${estado.simulacion ? 'SIMULACIÓN (sin vehículo real)' : 'control real'}.
 Demos disponibles: ${estado.demos?.length ? estado.demos.join(' | ') : 'ninguna'}.
 
 Si piden algo peligroso, imposible o fuera de estos comandos, explícalo en "respuesta" y deja "pasos" vacío. Si piden detenerse, usa [{"accion":"parar"}].`;

@@ -3010,3 +3010,11 @@ body.vr-mode-pc #vista-control .area-ia.con-modo .ia-cab {
 .solicitud-item + .solicitud-item { margin-top: .4rem; }
 .prestamo-activo { border-color: rgba(61, 220, 151, .5); background: rgba(61, 220, 151, .08); }
 #panel-solicitudes-fisico { border-color: rgba(255, 180, 58, .35); }
+
+/* Accesorio activado (Luz, Velocidad, Sonido): ícono encendido y halo */
+.cmd-btn.is-on { border-color: rgba(var(--c), .8); }
+.cmd-btn.is-on .cmd-ico {
+    background: linear-gradient(145deg, rgb(var(--c)), rgba(var(--c), .75));
+    color: #0d1220;
+    box-shadow: 0 0 14px rgba(var(--c), .7), inset 0 2px 0 rgba(255, 255, 255, .25);
+}
