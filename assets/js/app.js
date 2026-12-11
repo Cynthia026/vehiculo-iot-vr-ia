@@ -168,6 +168,17 @@ async function inicializar() {
             });
         }
 
+        // Sonidos del gemelo 3D: motor de orugas, brazo, giro y alarma de reversa (Web Audio, sin archivos)
+        if (scene3d) {
+            try {
+                const { SonidoVehiculo } = await import('./sonido-vehiculo.js?v=1');
+                const sonido = new SonidoVehiculo();
+                scene3d.registerVRUpdate(() => sonido.actualizar(scene3d.motionState, scene3d.modelo?.limitesPluma));
+            } catch (e) {
+                console.warn('Sonidos del vehículo no disponibles', e);
+            }
+        }
+
         // 2. Mostrar la interfaz de inmediato en MODO SIMULACIÓN hasta que AWS responda
         activarSimulacion();
         configurarControles(scene3d);
