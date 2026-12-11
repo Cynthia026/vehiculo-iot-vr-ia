@@ -1,6 +1,7 @@
 // assets/js/scene3d.js
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { crearExcavadora970 } from './modelo-excavadora.js?v=1';
 
 export class Scene3DManager {
     constructor(canvasId) {
@@ -247,106 +248,21 @@ export class Scene3DManager {
     }
 
     _initExcavatorModel() {
-        this.vehicleGroup = new THREE.Group();
+        // Réplica del carrito físico (excavadora RC 970): piezas, pivotes y pistones en modelo-excavadora.js
+        this.modelo = crearExcavadora970();
+        this.vehicleGroup = this.modelo.raiz;
         this.vehicleGroup.position.set(0, 0, -0.4);
         this.posInicialVehiculo = this.vehicleGroup.position.clone();
         this.scene.add(this.vehicleGroup);
 
-        const darkMetal = new THREE.MeshStandardMaterial({ color: 0x1a233a, metalness: 0.7, roughness: 0.3 });
-        const amberPaint = new THREE.MeshStandardMaterial({ color: 0xffb43a, metalness: 0.35, roughness: 0.35 });
-        const cyanAccent = new THREE.MeshStandardMaterial({
-            color: 0x5cc8ff,
-            emissive: 0x1e6fa8,
-            emissiveIntensity: 0.6,
-            metalness: 0.5,
-            roughness: 0.2
-        });
-        const trackMat = new THREE.MeshStandardMaterial({ color: 0x10141f, roughness: 0.85 });
-
-        // Chasis inferior
-        const chassis = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.22, 1.45), darkMetal);
-        chassis.position.y = 0.24;
-        chassis.castShadow = true;
-        this.vehicleGroup.add(chassis);
-
-        // Orugas izquierda y derecha + ruedas internas
-        [-0.68, 0.68].forEach((xPos) => {
-            const track = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.3, 1.65), trackMat);
-            track.position.set(xPos, 0.17, 0);
-            track.castShadow = true;
-            this.vehicleGroup.add(track);
-
-            [-0.58, 0, 0.58].forEach((zPos) => {
-                const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.28, 16), cyanAccent);
-                wheel.rotation.z = Math.PI / 2;
-                wheel.position.set(xPos, 0.17, zPos);
-                this.vehicleGroup.add(wheel);
-                this.wheels.push(wheel);
-            });
-        });
-
-        // Torreta giratoria superior (responde a MOTOR_IZQUIERDA / MOTOR_DERECHA)
-        this.turretGroup = new THREE.Group();
-        this.turretGroup.position.set(0, 0.36, 0);
-        this.vehicleGroup.add(this.turretGroup);
-
-        const bodyBox = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.42, 1.15), amberPaint);
-        bodyBox.position.set(0, 0.22, -0.08);
-        bodyBox.castShadow = true;
-        this.turretGroup.add(bodyBox);
-
-        // Cabina acristalada
-        const cabinMat = new THREE.MeshStandardMaterial({
-            color: 0x6dd5ff,
-            emissive: 0x14385c,
-            metalness: 0.8,
-            roughness: 0.15,
-            transparent: true,
-            opacity: 0.82
-        });
-        const cabin = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.44, 0.56), cabinMat);
-        cabin.position.set(-0.26, 0.56, 0.12);
-        this.turretGroup.add(cabin);
-
-        // Faros LED frontales (responden a comando LUZ)
-        this.headlightMat = new THREE.MeshStandardMaterial({
-            color: 0xffffff,
-            emissive: 0xa6ebff,
-            emissiveIntensity: 1.8
-        });
-        [-0.32, 0.32].forEach((x) => {
-            const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.065, 12, 12), this.headlightMat);
-            lamp.position.set(x, 0.3, 0.52);
-            this.turretGroup.add(lamp);
-        });
-
-        this.headSpotLight = new THREE.SpotLight(0xa6ebff, 4.5, 8, Math.PI / 5, 0.45);
-        this.headSpotLight.position.set(0, 0.42, 0.55);
-        this.headSpotLight.target.position.set(0, 0, 3.2);
-        this.turretGroup.add(this.headSpotLight);
-        this.turretGroup.add(this.headSpotLight.target);
-
-        // Pivote del brazo excavador (responde a SUBIR_BRAZO / BAJAR_BRAZO)
-        this.armPivot = new THREE.Group();
-        this.armPivot.position.set(0.22, 0.38, 0.42);
-        this.turretGroup.add(this.armPivot);
-
-        const boom = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.18, 1.05), amberPaint);
-        boom.position.set(0, 0.25, 0.42);
-        boom.rotation.x = -0.45;
-        boom.castShadow = true;
-        this.armPivot.add(boom);
-
-        const forearm = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.68, 0.14), darkMetal);
-        forearm.position.set(0, 0.12, 0.92);
-        forearm.rotation.x = 0.25;
-        forearm.castShadow = true;
-        this.armPivot.add(forearm);
-
-        const bucket = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.22, 0.28), cyanAccent);
-        bucket.position.set(0, -0.22, 1.02);
-        bucket.castShadow = true;
-        this.armPivot.add(bucket);
+        this.turretGroup = this.modelo.plataforma;   // gira con MOTOR_IZQUIERDA / MOTOR_DERECHA
+        this.armPivot = this.modelo.pluma;           // sube y baja con SUBIR_BRAZO / BAJAR_BRAZO
+        this.wheels = this.modelo.ruedas;
+        this.headSpotLight = this.modelo.luzFoco;    // foco indicador del techo de la cabina (LUZ)
+        this.headlightMat = this.modelo.materialFoco;
+        this.motionState.armAngle = THREE.MathUtils.clamp(this.motionState.armAngle, this.modelo.limitesPluma.min, this.modelo.limitesPluma.max);
+        this.modelo.setPluma(this.motionState.armAngle);
+        this.modelo.setFoco(this.motionState.lightsOn);
 
         // Onda visual para comando SONIDO / CLAXON
         const soundGeo = new THREE.RingGeometry(0.5, 0.62, 32);
@@ -405,8 +321,7 @@ export class Scene3DManager {
             this.motionState.turret = -1;
         } else if (normCmd.includes('LUZ')) {
             this.motionState.lightsOn = !this.motionState.lightsOn;
-            this.headSpotLight.visible = this.motionState.lightsOn;
-            this.headlightMat.emissiveIntensity = this.motionState.lightsOn ? 1.8 : 0.05;
+            this.modelo.setFoco(this.motionState.lightsOn);
         } else if (normCmd.includes('VELOC')) {
             this.motionState.highSpeed = !this.motionState.highSpeed;
         } else if (normCmd.includes('SONIDO') || normCmd.includes('CLAXON')) {
@@ -447,28 +362,29 @@ export class Scene3DManager {
                 }
             }
 
-            // Animación de ruedas de las orugas
+            // Orugas independientes: avance = misma distancia en ambas; giro = desplazamiento diferencial
             if (this.motionState.drive !== 0 || this.motionState.turn !== 0) {
-                const wheelDir = this.motionState.drive || this.motionState.turn;
-                this.wheels.forEach((w) => {
-                    w.rotation.x += wheelDir * dt * 6.5 * speedMult;
-                });
+                const avance = this.motionState.drive * dt * this.VELOCIDAD_BASE * speedMult;
+                const giro = this.motionState.turn * dt * 1.55 * speedMult * (this.modelo.separacionOrugas / 2);
+                this.modelo.avanzarOrugas(avance - giro, avance + giro);   // izquierda, derecha
             }
 
-            // Rotación de la cabina/motores
+            // Rotación de la plataforma (cabina) sobre la tornamesa, ángulo acotado a ±π para no acumular error
             if (this.motionState.turret !== 0) {
-                this.motionState.turretAngle += this.motionState.turret * dt * 1.6 * speedMult;
+                const a = this.motionState.turretAngle + this.motionState.turret * dt * 1.6 * speedMult;
+                this.motionState.turretAngle = Math.atan2(Math.sin(a), Math.cos(a));
                 this.turretGroup.rotation.y = this.motionState.turretAngle;
             }
 
-            // Elevación del brazo hidráulico con topes mecánicos
+            // Pluma con topes mecánicos (el inferior evita que el cucharón atraviese el piso)
             if (this.motionState.arm !== 0) {
+                const lim = this.modelo.limitesPluma;
                 this.motionState.armAngle = THREE.MathUtils.clamp(
                     this.motionState.armAngle + this.motionState.arm * dt * 1.25 * speedMult,
-                    -0.35,
-                    0.78
+                    lim.min,
+                    lim.max
                 );
-                this.armPivot.rotation.x = -this.motionState.armAngle;
+                this.modelo.setPluma(this.motionState.armAngle);
             }
 
             // Onda visual de sonido

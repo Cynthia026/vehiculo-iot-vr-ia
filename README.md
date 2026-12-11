@@ -7,7 +7,9 @@ Aplicación web integral (**SPA + PWA**) que unifica en un solo proyecto el cont
 ## ✨ Módulos Integrados
 
 1. **🎮 Vista Control (Práctica 4.1 + Gemelo 3D + IA)**:
-   - **Gemelo Digital 3D (`scene3d.js`)**: Excavadora articulada en Three.js `0.170.0` con orugas animadas, giro de cabina, brazo hidráulico, faros LED, partículas de escape turbo y cámara con seguimiento automático sobre fondo espacial animado (`#space-bg`).
+   - **Gemelo Digital 3D (`scene3d.js` + `modelo-excavadora.js`)**: réplica en Three.js `0.170.0` del carrito físico (excavadora RC **970**) con cámara con seguimiento automático sobre fondo espacial animado (`#space-bg`).
+     - **Piezas separadas con nombres estables:** `chasis`, `oruga_izq` / `oruga_der` (banda, tacos, rueda motriz y rueda guía), `plataforma`, `cabina` con protector de barras y **foco indicador** en el techo, `brazo_principal`, `brazo_secundario`, `cucharon` y pistones (`piston_pluma_izq/der`, `piston_brazo`, `piston_cucharon`). Materiales PBR (pintura, plástico, hule, cromo).
+     - **Cinemática:** jerarquía raíz → plataforma → brazo principal → brazo secundario → cucharón, con pivotes en los pasadores. `SUBIR/BAJAR_BRAZO` mueve el brazo principal entre topes (el inferior se calcula para que el cucharón nunca atraviese el piso) y los pistones se estiran entre sus anclajes. `MOTOR_IZQUIERDA/DERECHA` gira la plataforma 360°. Las orugas se animan por separado: avanzan igual al ir recto y en sentido contrario al girar. `LUZ` prende o apaga el foco del techo y `DETENER` congela todo.
    - **HUD de Botones con Relieve 3D**: Cruces direccionales (*Movimiento* y *Brazo/Motores*), *Accesorios* dinámicos desde RDS, **Velocímetro digital en vivo (`km/h`)**, botón prioritario **Detener** y **Secuencias Demo**.
 2. **🥽 Realidad Virtual y Consola 3D (`botones3d.js`, `vr-controls.js`, `vr-celular.js`)**:
    - **Vista Normal de Computadora**: Muestra limpia la excavadora 3D en el centro rodeada por los paneles del HUD.
@@ -22,10 +24,13 @@ Aplicación web integral (**SPA + PWA**) que unifica en un solo proyecto el cont
 ## 🔐 Administración 4.3: acceso y seguridad
 
 - **Sin sesión** sólo se ve el catálogo público y la unidad de exhibición; para controlar hay que **iniciar sesión** (Administrador o Usuario, con contraseña) o pedir una **prueba de Invitado de 3 min**.
+- El **Invitado** tiene dos opciones en *Probar como Invitado (3 min)*:
+  - **Exhibición 3D:** entra al instante a la unidad de exhibición, sólo en el gemelo 3D, con comandos básicos.
+  - **Vehículo físico:** envía una solicitud y espera a que el **Administrador** la apruebe en la tarjeta *Préstamo del Vehículo Físico a Invitados*. Al aprobarse maneja el **carrito real** durante 3 min con **todos** los comandos, voz, gestos, asistente IA y la demo de la empresa. Sólo un visitante a la vez; mientras dura, la dueña de la unidad no puede operarla (409). Al terminar el tiempo, o si el Admin pulsa *Terminar y detener*, el carrito se detiene y la sesión se cierra sola.
 - La pestaña **Administración** muestra primero el inicio de sesión. Después, cada rol ve sólo lo suyo: el **Administrador** el inventario, modelos, clientes, asignaciones, comandos, bitácora y demos de la empresa; el **Usuario** *Mis vehículos*, su consentimiento de soporte y sus demos privadas; el **Invitado** su reserva con cuenta regresiva.
 - **Todos los datos vienen de Amazon RDS.** Si AWS no responde o rechaza la petición, la página muestra *Sin datos* o el código real (401/403/409/422); nunca guarda cambios simulados.
 - Los botones de **Pruebas de autorización** hacen peticiones reales con la sesión actual y muestran el código HTTP que respondió el servidor (usan un comando inexistente, así que el vehículo nunca se mueve).
-- La seguridad la aplica el backend (RBAC, propiedad por unidad, soporte con consentimiento, límite de intentos, invalidación de sesión y auditoría). Reglas, diagrama ER, migraciones y matriz de pruebas P01–P17: ver el README de la API (`api-vehiculo-iot`).
+- La seguridad la aplica el backend (RBAC, propiedad por unidad, soporte con consentimiento, límite de intentos, invalidación de sesión y auditoría). Reglas, diagrama ER, migraciones y matriz de pruebas P01–P20: ver el README de la API (`api-vehiculo-iot`).
 
 ---
 

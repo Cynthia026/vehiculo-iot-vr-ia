@@ -88,7 +88,7 @@ async function inicializar() {
         let vrManager = null;
         let consola3d = null;
         try {
-            const { Scene3DManager } = await import('./scene3d.js?v=32');
+            const { Scene3DManager } = await import('./scene3d.js?v=33');
             const { VRManager } = await import('./vr-controls.js?v=31');
             const { Consola3D } = await import('./botones3d.js?v=31');
             const { VRCelular } = await import('./vr-celular.js?v=32');
